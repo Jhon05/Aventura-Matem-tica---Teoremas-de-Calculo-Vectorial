@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aventura Matemática · Platformer Vectorial</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']], processEscapes: true },
+      svg: { fontCache: 'global' },
+      options: { skipHtmlTags: ['script','noscript','style','textarea'] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+<body>
+  <div id="gameShell">
+    <canvas id="gameCanvas" aria-label="Juego de plataforma matemática"></canvas>
+
+    <header id="hud">
+      <div class="brand">
+        <span class="crest">∮</span>
+        <div>
+          <b>Aventura Matemática</b>
+          <small id="worldSubtitle">Mundo 1 · Valle Celeste de Green</small>
+        </div>
+      </div>
+      <div class="stat"><span>Nota</span><b id="hudGrade">0.0</b></div>
+      <div class="stat"><span>Preguntas</span><b id="hudQuestions">0/10</b></div>
+      <div class="stat"><span>Aciertos</span><b id="hudCorrect">0</b></div>
+      <div class="stat"><span>Errores</span><b id="hudErrors">0</b></div>
+      <div class="stat"><span>Puntos</span><b id="hudPoints">0</b></div>
+      <div class="stat"><span>Máx.</span><b id="hudCap">3.0</b></div>
+      <div class="stat"><span>Monedas</span><b id="hudCoins">0</b></div>
+      <div class="stat"><span>Poder</span><b id="hudPower">—</b></div>
+      <div class="stat"><span>Mundo</span><b id="worldBadge">Mundo 1</b></div>
+      <div class="stat"><span>Tiempo</span><b id="hudTime">00:00</b></div>
+      <button id="fsBtn" class="hudBtn" type="button">⛶</button>
+      <button id="finishBtn" class="finish" type="button">Finalizar</button>
+    </header>
+
+    <div id="missionBar">
+      <b>Misión:</b>
+      <span id="missionText">Valle Celeste de Green: vence monstruos con preguntas correctas. +5 puntos por acierto, −3 por error. La nota final usa aciertos/total y el máximo depende del mundo.</span>
+    </div>
+
+    <div id="controlsHint">
+      <b>Controles:</b> ← → / A D para correr · Espacio/W/↑ para saltar · ↓/S para bajar rápido · pisa a la criatura para activar preguntas y golpea cajas para obtener poderes.
+    </div>
+
+    <div id="touchControls" aria-hidden="false">
+      <div id="touchDpad" class="touchDpad">
+        <button id="touchJump" class="touchBtn touchUp" type="button" aria-label="Saltar / arriba">▲</button>
+        <button id="touchLeft" class="touchBtn touchLeft" type="button" aria-label="Mover izquierda">◀</button>
+        <button id="touchDown" class="touchBtn touchDown" type="button" aria-label="Bajar / caer rápido">▼</button>
+        <button id="touchRight" class="touchBtn touchRight" type="button" aria-label="Mover derecha">▶</button>
+      </div>
+    </div>
+
+    <section id="startOverlay" class="overlay active">
+      <div class="startCard">
+        <div class="logoMark">∮</div>
+        <h1>Aventura Matemática</h1>
+        <h2>Rescate Vectorial Platformer</h2>
+        <p>
+          Ahora sí es un juego de plataforma: un pequeño dragón corre, salta, cae por gravedad,
+          sube plataformas y derrota guardianes respondiendo preguntas.
+        </p>
+        <div class="startActions">
+          <button id="startBtn" class="primaryBtn" type="button">Jugar en pantalla completa</button>
+          <button id="practiceBtn" class="secondaryBtn" type="button">Jugar sin pantalla completa</button>
+        </div>
+        <ul class="features">
+          <li>Movimiento lateral con física real y avatar dragón más visible.</li>
+          <li>Saltos, plataformas, enemigos y castillo final.</li>
+          <li>Preguntas aleatorias con LaTeX, pistas y gráficas estilo Wolfram.</li>
+          <li>Compatible con GitHub Pages y SCORM básico.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="questionModal" class="questionModal hidden" role="dialog" aria-modal="true" aria-label="Desafío matemático">
+      <div class="bookModal">
+        <button id="closeQuestionBtn" class="closeX" type="button" title="Cerrar">×</button>
+        <div class="page leftPage">
+          <div class="topicBadge" id="qTopic">Desafío</div>
+          <h2 id="qTitle">Pregunta</h2>
+          <div id="qStatement" class="statement"></div>
+          <div id="qOptions" class="options"></div>
+          <div id="integerBox" class="integerBox hidden">
+            <input id="integerInput" type="text" inputmode="decimal" placeholder="Escribe tu respuesta" />
+            <button id="integerCheck" class="checkBtn" type="button">Comprobar</button>
+          </div>
+        </div>
+        <div class="page rightPage">
+          <div id="diagramPane" class="diagramPane"></div>
+          <div id="hintPanel" class="hintPanel">
+            <h3>Pistas paso a paso</h3>
+            <div id="hintText">Presiona “Pista” si necesitas ayuda.</div>
+            <button id="hintBtn" class="hintBtn" type="button">Mostrar pista</button>
+          </div>
+          <div id="feedbackPanel" class="feedbackPanel hidden">
+            <h3 id="feedbackTitle">Retroalimentación</h3>
+            <div id="feedbackText"></div>
+            <button id="continueBtn" class="continueBtn" type="button">Continuar jugando</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="resultModal" class="resultModal hidden">
+      <div class="resultCard">
+        <h2 id="resultTitle">Resultado</h2>
+        <div id="resultBody"></div>
+        <div class="resultActions">
+          <button id="downloadReportBtn" class="secondaryBtn" type="button">Descargar reporte</button>
+          <button id="restartBtn" class="primaryBtn" type="button">Nueva partida</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast"></div>
+  </div>
+
+  <script src="scorm.js"></script>
+  <script src="questions.js"></script>
+  <script src="questions_override.js"></script>
+  <script src="wolfram_diagrams.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
